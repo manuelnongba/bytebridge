@@ -1,6 +1,6 @@
 {
   "name": "bytebridge",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "A shared workspace for collaborative coding and debugging",
   "main": "dist/main/main.js",
   "build": {
@@ -56,7 +56,7 @@
     "cloudflare:deploy": "wrangler deploy --config cloudflare/wrangler.jsonc",
     "build:release": "npm run build:types && webpack --mode production --config webpack.config.js && npm run build:main",
     "postinstall": "electron-builder install-app-deps",
-    "dist:beta": "npm run build:release && electron-builder --mac dmg zip --arm64 --publish never -c.mac.sign=scripts/sign-beta.mjs -c.mac.notarize=false"
+    "dist:beta": "npm run build:release && electron-builder --mac dmg zip --arm64 --publish never -c.mac.sign=scripts/sign-beta.mjs -c.mac.notarize=false && node scripts/beta-checksums.mjs"
   },
   "keywords": [],
   "author": "",
