@@ -52,7 +52,7 @@
     "dist": "npm run build:release && electron-builder",
     "cloudflare:dev": "wrangler dev --config cloudflare/wrangler.jsonc",
     "cloudflare:typecheck": "tsc -p cloudflare/tsconfig.json",
-    "cloudflare:build": "wrangler deploy --dry-run --config cloudflare/wrangler.jsonc --outdir ../dist/cloudflare",
+    "cloudflare:build": "wrangler deploy --dry-run --cwd cloudflare --config wrangler.jsonc --outdir ../dist/cloudflare",
     "cloudflare:deploy": "wrangler deploy --config cloudflare/wrangler.jsonc",
     "build:release": "npm run build:types && webpack --mode production --config webpack.config.js && npm run build:main",
     "postinstall": "electron-builder install-app-deps",

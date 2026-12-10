@@ -41,7 +41,6 @@ export interface ViewElements {
   'room-mode': HTMLSelectElement;
   'create-fields': HTMLElement;
   'server-input': HTMLInputElement;
-  'creation-key': HTMLInputElement;
   'room-title': HTMLInputElement;
   'invite-fields': HTMLElement;
   'invite-input': HTMLTextAreaElement;

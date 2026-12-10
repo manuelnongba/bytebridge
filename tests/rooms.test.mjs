@@ -49,7 +49,6 @@ test(
           HOST: '127.0.0.1',
           PORT: String(port),
           YPERSISTENCE: directory,
-          ROOM_CREATION_KEY: 'test-creation-key',
         },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
@@ -90,13 +89,12 @@ test(
       });
     }
 
-    async function api(route, { method = 'GET', token, data, key } = {}) {
+    async function api(route, { method = 'GET', token, data } = {}) {
       const response = await fetch(origin + route, {
         method,
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...(key ? { 'X-Creation-Key': key } : {}),
         },
         ...(data ? { body: JSON.stringify(data) } : {}),
       });
@@ -155,11 +153,10 @@ test(
 
     try {
       await start();
-      assert.equal((await api('/rooms', { method: 'POST' })).status, 403);
+      assert.equal((await api('/rooms', { method: 'POST' })).status, 201);
 
       const created = await api('/rooms', {
         method: 'POST',
-        key: 'test-creation-key',
         data: { title: 'Persistent room' },
       });
 
@@ -189,9 +186,7 @@ test(
         403,
       );
 
-      const other = (
-        await api('/rooms', { method: 'POST', key: 'test-creation-key' })
-      ).data;
+      const other = (await api('/rooms', { method: 'POST' })).data;
 
       await denied(other.id, invite.token);
 

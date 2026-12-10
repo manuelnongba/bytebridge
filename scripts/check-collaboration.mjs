@@ -9,7 +9,6 @@ const origin = process.env.BYTEBRIDGE_SERVER || 'http://localhost:1234';
 async function createRoom() {
   const response = await fetch(`${origin}/rooms`, {
     method: 'POST',
-    headers: { 'X-Creation-Key': process.env.ROOM_CREATION_KEY || '' },
   });
 
   if (!response.ok)

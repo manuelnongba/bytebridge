@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { randomUUID, randomBytes } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import * as Y from 'yjs';
@@ -10,7 +10,6 @@ import { WebsocketProvider } from 'y-websocket';
 const exec = promisify(execFile);
 const image = process.argv[2] || 'bytebridge-server:phase1';
 const name = `bytebridge-check-${randomUUID()}`;
-const key = randomBytes(32).toString('hex');
 const clients = [];
 let created = false;
 let origin;
@@ -31,7 +30,6 @@ async function api(route, method = 'GET', token) {
   const response = await fetch(origin + route, {
     method,
     headers: {
-      'X-Creation-Key': key,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
@@ -75,8 +73,6 @@ try {
     '127.0.0.1::1234',
     '-e',
     'TRUST_TLS_PROXY=1',
-    '-e',
-    `ROOM_CREATION_KEY=${key}`,
     image,
   ]);
   created = true;
@@ -89,7 +85,7 @@ try {
     'container healthy',
   );
 
-  const rejected = await fetch(origin + '/rooms', { method: 'POST' });
+  const rejected = await fetch(origin + '/rooms/not-authorized');
 
   assert.equal(rejected.status, 403);
 

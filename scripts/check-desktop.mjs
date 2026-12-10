@@ -31,7 +31,6 @@ async function startServer() {
       ELECTRON_RUN_AS_NODE: '1',
       HOST: '127.0.0.1',
       PORT: String(port),
-      ROOM_CREATION_KEY: 'desktop-test-key',
       YPERSISTENCE: path.join(output, 'rooms'),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -74,7 +73,6 @@ await startServer();
 const create = async () => {
   const response = await fetch(`${origin}/rooms`, {
     method: 'POST',
-    headers: { 'X-Creation-Key': 'desktop-test-key' },
   });
 
   return { ...(await response.json()), server: origin };
@@ -301,7 +299,13 @@ app.whenReady().then(async () => {
     }
 
     await fill(host, 'server-input', origin);
-    await fill(host, 'creation-key', 'desktop-test-key');
+    assert.equal(
+      await js(
+        host,
+        "document.getElementById('creation-key') || document.getElementById('account-email')",
+      ),
+      null,
+    );
     await fill(host, 'room-title', 'Simple workspace');
     await join(host, 'Owner');
 

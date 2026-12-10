@@ -61,12 +61,12 @@ export async function request<T = Omit<Room, 'server'>>(
     method = 'GET',
     token,
     data,
-    creationKey,
+    deviceId,
   }: {
     method?: string;
     token?: string;
     data?: unknown;
-    creationKey?: string;
+    deviceId?: string;
   } = {},
 ) {
   const response = await fetch(`${serverAddress(server)}${route}`, {
@@ -74,7 +74,7 @@ export async function request<T = Omit<Room, 'server'>>(
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(creationKey ? { 'X-Creation-Key': creationKey } : {}),
+      ...(deviceId ? { 'X-ByteBridge-Device': deviceId } : {}),
     },
     ...(data ? { body: JSON.stringify(data) } : {}),
     signal: AbortSignal.timeout(APP_CONFIG.requestTimeoutMs),

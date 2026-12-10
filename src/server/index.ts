@@ -1,5 +1,7 @@
 import { AI_LIMITS, aiErrorMessage } from '../shared/ai.js';
 import { AIError, aiStatus, analyzeRoom } from './ai/service.js';
+import { CreationLimits, CreationLimitError } from './creation-limits.js';
+import { fileCreationStore } from './creation-store.js';
 import http from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -69,13 +71,19 @@ if (remote && !tls && process.env.TRUST_TLS_PROXY !== '1')
     'Remote listeners require TLS_CERT/TLS_KEY or TRUST_TLS_PROXY=1 behind a TLS reverse proxy.',
   );
 
-if (
-  (remote || tls || process.env.TRUST_TLS_PROXY === '1') &&
-  !process.env.ROOM_CREATION_KEY
-)
-  throw new Error('Set ROOM_CREATION_KEY before exposing this server.');
-
 mkdirSync(directory, { recursive: true, mode: 0o700 });
+
+const creationLimits = new CreationLimits(fileCreationStore(directory), {
+  ...(process.env.ROOMS_PER_DEVICE_PER_HOUR
+    ? { ROOMS_PER_DEVICE_PER_HOUR: process.env.ROOMS_PER_DEVICE_PER_HOUR }
+    : {}),
+  ...(process.env.ROOMS_PER_IP_PER_HOUR
+    ? { ROOMS_PER_IP_PER_HOUR: process.env.ROOMS_PER_IP_PER_HOUR }
+    : {}),
+  ...(process.env.ROOMS_PER_HOUR
+    ? { ROOMS_PER_HOUR: process.env.ROOMS_PER_HOUR }
+    : {}),
+});
 
 const metadataFile = path.join(directory, 'rooms.json');
 const rooms: Record<string, StoredRoom> = existsSync(metadataFile)
@@ -116,7 +124,7 @@ function respond(res: ServerResponse, code: number, body: unknown) {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers':
-      'Authorization, Content-Type, X-Creation-Key',
+      'Authorization, Content-Type, X-ByteBridge-Device',
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
     'Cache-Control': 'no-store',
   });
@@ -226,18 +234,11 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
     }
 
     if (url.pathname === '/rooms' && req.method === 'POST') {
-      if (
-        process.env.ROOM_CREATION_KEY &&
-        !equal(
-          String(req.headers['x-creation-key'] || ''),
-          process.env.ROOM_CREATION_KEY,
-        )
-      )
-        return respond(res, 403, {
-          error: 'A valid room creation key is required.',
-        });
-
       const input = await body(req);
+      creationLimits.consume(
+        String(req.headers['x-bytebridge-device'] || ''),
+        req.socket.remoteAddress || 'unknown',
+      );
       const id = randomUUID();
       const token = secret();
 
@@ -418,13 +419,19 @@ const handler = async (req: IncomingMessage, res: ServerResponse) => {
     respond(res, 405, { error: 'Method not allowed' });
   } catch (error) {
     if (!res.destroyed)
-      respond(res, error instanceof AIError ? error.status : 400, {
-        error: isAIRequest
-          ? aiErrorMessage(error instanceof AIError ? error.status : 400)
-          : error instanceof AIError
-            ? error.message
-            : 'Unable to process request.',
-      });
+      respond(
+        res,
+        error instanceof AIError || error instanceof CreationLimitError
+          ? error.status
+          : 400,
+        {
+          error: isAIRequest
+            ? aiErrorMessage(error instanceof AIError ? error.status : 400)
+            : error instanceof AIError || error instanceof CreationLimitError
+              ? error.message
+              : 'Unable to process request.',
+        },
+      );
   }
 };
 

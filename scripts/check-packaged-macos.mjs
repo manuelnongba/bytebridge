@@ -29,7 +29,6 @@ const server = spawn(process.execPath, ['scripts/server.mjs'], {
     HOST: '127.0.0.1',
     PORT: '0',
     YPERSISTENCE: path.join(directory, 'data'),
-    ROOM_CREATION_KEY: 'packaged-test-key',
     TLS_CERT: '',
     TLS_KEY: '',
     TRUST_TLS_PROXY: '',
@@ -115,7 +114,6 @@ async function until(code, label) {
 async function invitation() {
   const created = await fetch(`${origin}/rooms`, {
     method: 'POST',
-    headers: { 'X-Creation-Key': 'packaged-test-key' },
   });
   const room = await created.json();
   const response = await fetch(`${origin}/rooms/${room.id}/invites`, {

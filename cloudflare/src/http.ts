@@ -24,7 +24,7 @@ export function json(value: unknown, status = 200): Response {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Headers':
-        'Authorization, Content-Type, X-Creation-Key',
+        'Authorization, Content-Type, X-ByteBridge-Device',
       'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
       'Cache-Control': 'no-store',
     },

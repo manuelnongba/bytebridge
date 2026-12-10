@@ -45,7 +45,6 @@ test(
         PORT: '0',
         TLS_CERT: certFile,
         TLS_KEY: keyFile,
-        ROOM_CREATION_KEY: 'tls-test-key',
         YPERSISTENCE: path.join(directory, 'data'),
       },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -80,7 +79,6 @@ test(
             path: '/rooms',
             method: 'POST',
             ca,
-            headers: { 'X-Creation-Key': 'tls-test-key' },
           },
           (res) => {
             let body = '';

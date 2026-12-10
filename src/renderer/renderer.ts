@@ -1,4 +1,5 @@
 import { initializeDropdown } from './ui/dropdown.js';
+import { deviceId } from './collaboration/device.js';
 import { initializeAI } from './ai/panel.js';
 import {
   openCheckpointFile,
@@ -251,6 +252,8 @@ function fields() {
       });
   }
   sessionPicker.refresh();
+  $('join-button').textContent =
+    $('room-mode').value === 'create' ? 'Create room' : 'Enter workspace →';
 }
 
 function showJoin(mode: string) {
@@ -673,7 +676,7 @@ $('join-form').addEventListener('submit', async (event) => {
       const server = serverAddress($('server-input').value);
       const result = await request(server, '/rooms', {
         method: 'POST',
-        creationKey: $('creation-key').value,
+        deviceId: deviceId(localStorage, server),
         data: { title: $('room-title').value },
       });
 

@@ -22,7 +22,6 @@ test(
         TLS_CERT: '',
         TLS_KEY: '',
         TRUST_TLS_PROXY: '',
-        ROOM_CREATION_KEY: '',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });

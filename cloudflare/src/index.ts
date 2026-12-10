@@ -1,16 +1,9 @@
 import type { Env } from './env.js';
-import {
-  body,
-  equal,
-  failure,
-  json,
-  RequestError,
-  hash,
-  secret,
-} from './http.js';
+import { body, failure, json, RequestError, hash, secret } from './http.js';
 
 export { Room } from './room.js';
 export { AILimiter } from './limiter.js';
+export { CreationLimiter } from './creation-limiter.js';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -23,25 +16,18 @@ export default {
         return json({
           ok: true,
           backend: 'cloudflare',
-          configured: !!env.ROOM_CREATION_KEY,
+          configured: !!env.CREATION_LIMITER,
         });
 
       if (url.pathname === '/rooms' && request.method === 'POST') {
-        if (!env.ROOM_CREATION_KEY)
-          throw new RequestError(
-            503,
-            'The server administrator must configure a room creation key.',
-          );
-
-        if (
-          !equal(
-            request.headers.get('X-Creation-Key') || '',
-            env.ROOM_CREATION_KEY,
-          )
-        )
-          throw new RequestError(403, 'A valid room creation key is required.');
-
         const input = await body(request);
+        const allowed = await env.CREATION_LIMITER.getByName('global').consume(
+          request.headers.get('X-ByteBridge-Device') || '',
+          request.headers.get('CF-Connecting-IP') || 'unknown',
+        );
+
+        if (!allowed.ok) throw new RequestError(allowed.status, allowed.error);
+
         const id = crypto.randomUUID();
         const token = secret();
         const title = String(input.title || 'Shared workspace').slice(0, 100);
