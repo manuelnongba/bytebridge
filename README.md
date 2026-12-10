@@ -27,7 +27,7 @@ npm run build
 npm run dev
 ```
 
-Create a room and share its invitation. Collaborators join through **Join room** and need access to the same collaboration server.
+Choose **New room**, enter a display name, and share the invitation. Collaborators join through **Join room**. No account or server key is needed. Room ownership and saved sessions stay on the app profile where you created or joined them; keep that profile to return later.
 
 For two local windows, run these in separate terminals:
 
@@ -79,7 +79,7 @@ Generating a catch-up sends shared Problem details, recent history, snippets, an
 
 ## Server deployment
 
-For Cloudflare hosting, follow the [server deployment guide](cloudflare/README.md). It covers account sign-in, secrets, deployment, and connecting the desktop app.
+For Cloudflare hosting, follow the [server deployment guide](cloudflare/README.md). It covers Cloudflare setup, secrets, deployment, and connecting the desktop app.
 
 ## Development
 

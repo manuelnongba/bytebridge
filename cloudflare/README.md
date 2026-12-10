@@ -10,7 +10,6 @@ From the repository root, install dependencies with `npm install`, then sign in 
 
 ```sh
 npx wrangler login
-npx wrangler secret put ROOM_CREATION_KEY --config cloudflare/wrangler.jsonc
 npx wrangler secret put OPENROUTER_API_KEY --config cloudflare/wrangler.jsonc
 ```
 
@@ -26,7 +25,11 @@ npm run cloudflare:deploy
 
 `cloudflare:build` checks the deployment bundle without publishing. Keep the Durable Object migrations in `wrangler.jsonc`.
 
-Open the server's `/health` endpoint and confirm `ok: true` and `configured: true`. In ByteBridge, use the server URL and creation key to create a room. Collaborators join using invitations.
+Open the server's `/health` endpoint and confirm `ok: true` and `configured: true`. In ByteBridge, choose **New room**, enter a display name, and share the invitation. No signup or server creation key is required.
+
+Room creation limits persist in the `CREATION_LIMITER` Durable Object. Keep both migrations; `v2` adds this limiter while existing rooms stay intact. Configure `ROOMS_PER_DEVICE_PER_HOUR` (default `5`), `ROOMS_PER_IP_PER_HOUR` (`50`), and `ROOMS_PER_HOUR` (`200`) in `wrangler.jsonc`. These are rolling-hour limits on creation attempts. Device IDs are random, resettable identifiers saved per app profile and server; network and global limits also apply. Clients without a device ID use a network-scoped fallback. Counter storage hashes identifiers rather than saving raw IP addresses.
+
+Room owners and invitation holders still need their private room credentials to connect. Saved rooms, folder access, and ownership remain on the local app profile; clearing it can lose access. This version does not offer account recovery or cross-device session syncing. AI request limits and room storage limits remain in place.
 
 Keep Cloudflare Access protection off for this endpoint; ByteBridge handles room access itself.
 
