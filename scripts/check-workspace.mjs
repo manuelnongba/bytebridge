@@ -330,19 +330,19 @@ export async function checkWorkspace({
     await js(host, `document.getElementById('review-disk-changes').click()`);
     await until(
       host,
-      `document.querySelector('.disk-review .monaco-diff-editor') && ![...document.querySelectorAll('.disk-review button')].find(b => b.textContent.startsWith('Export &')).disabled`,
+      `document.querySelector('.disk-review .monaco-diff-editor') && ![...document.querySelectorAll('.disk-review button')].find(b => b.textContent.startsWith('Export room version')).disabled`,
       'disk comparison ready',
     );
     await snapshot(host, 'phase7-disk-comparison');
     dialog.showSaveDialog = async () => ({ canceled: true });
     await js(
       host,
-      `[...document.querySelectorAll('.disk-review button')].find(b => b.textContent.startsWith('Export &')).click()`,
+      `[...document.querySelectorAll('.disk-review button')].find(b => b.textContent.startsWith('Export room version')).click()`,
     );
     await until(
       host,
-      `document.querySelector('.disk-review').textContent.includes('Reload canceled')`,
-      'canceled recovery keeps room',
+      `document.querySelector('.disk-review').textContent.includes('Export canceled')`,
+      'canceled export keeps room',
     );
     assert.equal(
       await readFile(path.join(directory, 'src/a.js'), 'utf8'),
@@ -354,7 +354,16 @@ export async function checkWorkspace({
     });
     await js(
       host,
-      `[...document.querySelectorAll('.disk-review button')].find(b => b.textContent.startsWith('Export &')).click()`,
+      `[...document.querySelectorAll('.disk-review button')].find(b => b.textContent.startsWith('Export room version')).click()`,
+    );
+    await until(
+      host,
+      `document.querySelector('.disk-review').textContent.includes('Room snapshot exported')`,
+      'recovery copy exported',
+    );
+    await js(
+      host,
+      `[...document.querySelectorAll('.disk-review button')].find(b => b.textContent === 'Keep disk version').click()`,
     );
     await until(
       host,
@@ -438,7 +447,7 @@ export async function checkWorkspace({
     await clickFile(peer, 'docs/readme.md');
     await until(
       peer,
-      `document.getElementById('files-status').textContent.includes('Host offline')`,
+      `document.getElementById('files-status').textContent.includes('This folder is offline')`,
       'unloaded unavailable',
     );
     await openFile(peer, 'src/b.js');
