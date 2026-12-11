@@ -1,6 +1,6 @@
 {
   "name": "bytebridge",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "description": "A shared workspace for collaborative coding and debugging",
   "main": "dist/main/main.js",
   "build": {
